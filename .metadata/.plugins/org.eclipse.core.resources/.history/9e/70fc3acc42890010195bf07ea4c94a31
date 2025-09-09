@@ -1,0 +1,13 @@
+package com.example.demo.service;
+
+import com.example.demo.entity.Users;
+
+public class UsersServiceImpl implements UsersService{
+
+	@Override
+	public String addUsers(Users user) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

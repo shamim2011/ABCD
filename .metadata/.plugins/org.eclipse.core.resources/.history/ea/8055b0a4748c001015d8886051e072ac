@@ -1,0 +1,57 @@
+package com.example.demo.service;
+
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.demo.entity.Job;
+import com.example.demo.repository.JobRepository;
+
+@Service
+public class JobService {
+    @Autowired
+    private JobRepository jobRepository;
+
+    public List<Job> getAllJobs() {
+        return jobRepository.findAll();
+    }
+
+    public Optional<Job> getJobById(Long id) {
+        return jobRepository.findById(id);
+    }
+
+    public Job saveJob(Job job) {
+        if (job.getPostedDate() == null) {
+            job.setPostedDate(LocalDate.now());
+        }
+        return jobRepository.save(job);
+    }
+
+    public void deleteJob(Long id) {
+        jobRepository.deleteById(id);
+    }
+
+    public List<Job> searchJobs(String keyword) {
+        return jobRepository.searchJobs(keyword);
+    }
+
+    public List<Job> getJobsByEmployer(Long employerId) {
+        return jobRepository.findByEmployerId(employerId);
+    }
+
+    public List<Job> getJobsByTitle(String title) {
+        return jobRepository.findByTitleContainingIgnoreCase(title);
+    }
+
+    public List<Job> getJobsByLocation(String location) {
+        return jobRepository.findByLocationContainingIgnoreCase(location);
+    }
+
+    public List<Job> getJobsByCompany(String company) {
+        return jobRepository.findByCompanyContainingIgnoreCase(company);
+    }
+}

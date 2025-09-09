@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Portal</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+<body>
+    <header>
+        <h1>Job Portal</h1>
+        <nav>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/jobs}">Browse Jobs</a>
+            <div th:if="${#authorization.expression('isAuthenticated()')}">
+                <a th:href="@{/applications/status}">My Applications</a>
+                <a th:if="${#authorization.expression('hasAuthority(''EMPLOYER'')')}" 
+                   th:href="@{/jobs/employer}">My Jobs</a>
+                <a th:if="${#authorization.expression('hasAuthority(''EMPLOYER'')')}" 
+                   th:href="@{/jobs/post}">Post a Job</a>
+                <a th:href="@{/logout}">Logout</a>
+            </div>
+            <div th:unless="${#authorization.expression('isAuthenticated()')}">
+                <a th:href="@{/login}">Login</a>
+                <a th:href="@{/registration}">Register</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="search-section">
+            <h2>Find Your Dream Job</h2>
+            <form th:action="@{/}" method="get">
+                <input type="text" name="keyword" placeholder="Search jobs by title, company, or keyword" />
+                <button type="submit">Search</button>
+            </form>
+        </section>
+
+        <section class="jobs-section">
+            <h2>Latest Job Listings</h2>
+            <div th:if="${jobs.empty}">
+                <p>No jobs available at the moment.</p>
+            </div>
+            <div th:each="job : ${jobs}" class="job-card">
+                <h3><a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}"></a></h3>
+                <p th:text="${job.company}"></p>
+                <p th:text="${job.location}"></p>
+                <p th:text="${job.employmentType}"></p>
+                <p th:text="'Posted: ' + ${job.postedDate}"></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Job Portal. All rights reserved.</p>
+    </footer>
+</body>
+</html>

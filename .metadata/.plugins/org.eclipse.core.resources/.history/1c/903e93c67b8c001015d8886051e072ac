@@ -1,0 +1,24 @@
+package com.example.demo.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class Application {
+
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	int id;
+	
+	// ✅ Many Applications -> 1 Job
+	@ManyToOne
+	Job job;
+	
+	// ✅ Many Applications -> 1 Applicant (User)
+	@ManyToOne
+	User applicant;
+	
+}

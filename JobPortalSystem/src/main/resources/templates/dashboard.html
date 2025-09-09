@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Job Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <h1>Job Portal</h1>
+        <div class="user-info">
+            Welcome, <span sec:authentication="name"></span>!
+            <a th:href="@{/logout}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Dashboard</h2>
+        
+        <div sec:authorize="hasRole('APPLICANT')">
+            <h3>Applicant Actions</h3>
+            <div class="action-links">
+                <a th:href="@{/jobs}">Browse Jobs</a>
+                <a th:href="@{/applications/applicant}">My Applications</a>
+            </div>
+        </div>
+        
+        <div sec:authorize="hasRole('EMPLOYER')">
+            <h3>Employer Actions</h3>
+            <div class="action-links">
+                <a th:href="@{/jobs/employer}">My Job Postings</a>
+                <a th:href="@{/jobs/employer/new}">Post a New Job</a>
+            </div>
+        </div>
+        
+        <div class="recent-jobs" sec:authorize="hasRole('APPLICANT')">
+            <h3>Recent Job Postings</h3>
+            <div th:if="${jobs.empty}">
+                <p>No jobs available at the moment.</p>
+            </div>
+            <div th:unless="${jobs.empty}" class="job-list">
+                <div th:each="job : ${jobs}" class="job-item">
+                    <h4><a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}"></a></h4>
+                    <p th:text="${job.location}"></p>
+                    <p th:text="${job.employmentType}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

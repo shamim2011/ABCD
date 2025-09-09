@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Apply for Job - Job Portal</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+<body>
+    <header>
+        <h1>Job Portal</h1>
+        <nav>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/jobs}">Browse Jobs</a>
+            <a th:href="@{/applications/status}">My Applications</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Apply for: <span th:text="${application.job.title}"></span></h2>
+        <p>at <span th:text="${application.job.company}"></span></p>
+        
+        <form th:action="@{/applications/apply}" th:object="${application}" method="post">
+            <input type="hidden" th:field="*{job.id}" />
+            
+            <div>
+                <label for="coverLetter">Cover Letter:</label>
+                <textarea id="coverLetter" th:field="*{coverLetter}" rows="10" required></textarea>
+            </div>
+            
+            <button type="submit">Submit Application</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Job Portal. All rights reserved.</p>
+    </footer>
+</body>
+</html>

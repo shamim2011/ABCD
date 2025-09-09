@@ -1,0 +1,12 @@
+package com.example.demo.entity;
+
+@Entity
+public class Applications {
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	int id;
+	long applicant_id;
+	long job_id;
+	
+	
+}

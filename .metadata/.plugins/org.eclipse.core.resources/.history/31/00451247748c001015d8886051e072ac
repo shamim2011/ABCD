@@ -1,0 +1,16 @@
+package com.example.demo.repository;
+
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.demo.entity.Application;
+
+@Repository
+public interface ApplicationRepository extends JpaRepository<Application, Long> {
+    List<Application> findByApplicantId(Long applicantId);
+    List<Application> findByJobId(Long jobId);
+    Boolean existsByApplicantIdAndJobId(Long applicantId, Long jobId);
+}

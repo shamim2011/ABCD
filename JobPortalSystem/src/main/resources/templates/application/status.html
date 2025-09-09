@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Application Status - Job Portal</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+<body>
+    <header>
+        <h1>Job Portal</h1>
+        <nav>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/jobs}">Browse Jobs</a>
+            <a th:href="@{/applications/status}">My Applications</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>My Applications</h2>
+        
+        <div th:if="${applications.empty}">
+            <p>You haven't applied to any jobs yet.</p>
+            <a th:href="@{/jobs}">Browse available jobs</a>
+        </div>
+        
+        <div th:each="application : ${applications}" class="application-card">
+            <h3><a th:href="@{/jobs/{id}(id=${application.job.id})}" th:text="${application.job.title}"></a></h3>
+            <p><strong>Company:</strong> <span th:text="${application.job.company}"></span></p>
+            <p><strong>Applied on:</strong> <span th:text="${application.applicationDate}"></span></p>
+            <p><strong>Status:</strong> <span th:text="${application.status}" 
+                th:class="${application.status}"></span></p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Job Portal. All rights reserved.</p>
+    </footer>
+</body>
+</html>

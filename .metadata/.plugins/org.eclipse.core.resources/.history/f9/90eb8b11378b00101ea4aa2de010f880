@@ -1,0 +1,91 @@
+package com.example.demo.config;
+
+
+
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+import com.example.demo.service.UserService;
+import com.example.demo.entity.AppUser;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Autowired
+    private UserService userService; // your existing service
+
+    @Bean
+    public BCryptPasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    // Provide a UserDetailsService bean that delegates to your UserService
+    @Bean
+    public UserDetailsService userDetailsService() {
+        return username -> {
+            Optional<AppUser> opt = userService.findByEmail(username); // adjust method name if needed
+            AppUser u = opt.orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+
+            // Build Spring Security UserDetails. Use authorities(...) if you store simple authority strings
+            return org.springframework.security.core.userdetails.User
+                    .withUsername(u.getEmail())
+                    .password(u.getPassword())
+                    .authorities(u.getRole()) // or .roles(u.getRole()) if you want ROLE_ prefix added
+                    .accountExpired(false)
+                    .accountLocked(false)
+                    .credentialsExpired(false)
+                    .disabled(false)
+                    .build();
+        };
+    }
+
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider auth = new DaoAuthenticationProvider();
+        auth.setUserDetailsService(userDetailsService()); // <-- now valid
+        auth.setPasswordEncoder(passwordEncoder());
+        return auth;
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/registration**", "/js/**", "/css/**", "/img/**").permitAll()
+                .requestMatchers("/jobs/**").permitAll()
+                .requestMatchers("/applicant/**").hasAuthority("APPLICANT")
+                .requestMatchers("/employer/**").hasAuthority("EMPLOYER")
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .loginPage("/login")
+                .permitAll()
+                .defaultSuccessUrl("/", true)
+            )
+            .logout(logout -> logout
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
+                .logoutSuccessUrl("/login?logout")
+                .permitAll()
+            );
+
+        // register authentication provider
+        http.authenticationProvider(authenticationProvider());
+
+        return http.build();
+    }
+}
+

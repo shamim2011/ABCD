@@ -1,0 +1,42 @@
+package com.example.demo.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.demo.entity.Job;
+import com.example.demo.repository.JobRepository;
+
+@Service
+public class JobServiceImpl implements JobService{
+	
+	@Autowired
+	JobRepository jrepo;
+
+	@Override
+	public String addJob(Job job) {
+		jrepo.save(job);
+		return "Jobs are added Successfully";
+	}
+
+	@Override
+	public boolean jobExist(String title) {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
+	@Override
+	public List<Job> fetchAllJob() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void updateJob(Job job) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	
+}

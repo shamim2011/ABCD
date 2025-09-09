@@ -1,0 +1,65 @@
+package com.example.demo.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class Applications {
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	int id;
+	
+	// ✅ Many Applications -> 1 Job
+	@ManyToOne
+	Jobs job;
+	
+	// ✅ Many Applications -> 1 Applicant (User)
+	@ManyToOne
+	Users applicant;
+
+	public Applications() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+
+	public Applications(long applicant_id, Jobs job, Users applicant) {
+		super();
+		this.applicant_id = applicant_id;
+		this.job = job;
+		this.applicant = applicant;
+	}
+
+	public long getApplicant_id() {
+		return applicant_id;
+	}
+
+	public void setApplicant_id(long applicant_id) {
+		this.applicant_id = applicant_id;
+	}
+
+	public Jobs getJob() {
+		return job;
+	}
+
+	public void setJob(Jobs job) {
+		this.job = job;
+	}
+
+	public Users getApplicant() {
+		return applicant;
+	}
+
+	public void setApplicant(Users applicant) {
+		this.applicant = applicant;
+	}
+
+	@Override
+	public String toString() {
+		return "Applications [applicant_id=" + applicant_id + ", job=" + job + ", applicant=" + applicant + "]";
+	}
+
+	
+}

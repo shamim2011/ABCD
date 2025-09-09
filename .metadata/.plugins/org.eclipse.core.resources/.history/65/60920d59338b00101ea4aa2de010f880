@@ -1,0 +1,124 @@
+package com.example.demo.controller;
+
+
+
+import com.jobportal.entity.Application;
+import com.jobportal.entity.Job;
+import com.jobportal.entity.User;
+import com.jobportal.service.ApplicationService;
+import com.jobportal.service.JobService;
+import com.jobportal.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@Controller
+@RequestMapping("/applications")
+public class ApplicationController {
+    @Autowired
+    private ApplicationService applicationService;
+    
+    @Autowired
+    private JobService jobService;
+    
+    @Autowired
+    private UserService userService;
+
+    @GetMapping("/apply/{jobId}")
+    public String showApplyForm(@PathVariable Long jobId, Model model) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Optional<User> user = userService.getUserByEmail(email);
+        Optional<Job> job = jobService.getJobById(jobId);
+        
+        if (user.isPresent() && "APPLICANT".equals(user.get().getRole()) && job.isPresent()) {
+            // Check if user has already applied
+            if (applicationService.hasUserApplied(user.get().getId(), jobId)) {
+                return "redirect:/jobs/" + jobId + "?applied";
+            }
+            
+            Application application = new Application();
+            application.setJob(job.get());
+            application.setApplicant(user.get());
+            
+            model.addAttribute("application", application);
+            return "application/apply";
+        }
+        
+        return "redirect:/login";
+    }
+
+    @PostMapping("/apply")
+    public String submitApplication(@ModelAttribute Application application) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Optional<User> user = userService.getUserByEmail(email);
+        
+        if (user.isPresent() && "APPLICANT".equals(user.get().getRole())) {
+            application.setApplicant(user.get());
+            applicationService.saveApplication(application);
+            return "redirect:/applications/status?applied";
+        }
+        
+        return "redirect:/login";
+    }
+
+    @GetMapping("/status")
+    public String viewApplicationStatus(Model model) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Optional<User> user = userService.getUserByEmail(email);
+        
+        if (user.isPresent() && "APPLICANT".equals(user.get().getRole())) {
+            List<Application> applications = applicationService.getApplicationsByApplicant(user.get().getId());
+            model.addAttribute("applications", applications);
+            return "application/status";
+        }
+        
+        return "redirect:/login";
+    }
+
+    @GetMapping("/job/{jobId}")
+    public String viewJobApplications(@PathVariable Long jobId, Model model) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Optional<User> user = userService.getUserByEmail(email);
+        Optional<Job> job = jobService.getJobById(jobId);
+        
+        if (user.isPresent() && "EMPLOYER".equals(user.get().getRole()) && 
+            job.isPresent() && job.get().getEmployer().getId().equals(user.get().getId())) {
+            
+            List<Application> applications = applicationService.getApplicationsByJob(jobId);
+            model.addAttribute("applications", applications);
+            model.addAttribute("job", job.get());
+            return "application/job-applications";
+        }
+        
+        return "redirect:/login";
+    }
+
+    @PostMapping("/update-status/{id}")
+    public String updateApplicationStatus(@PathVariable Long id, @RequestParam String status) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Optional<User> user = userService.getUserByEmail(email);
+        Optional<Application> application = applicationService.getApplicationById(id);
+        
+        if (user.isPresent() && "EMPLOYER".equals(user.get().getRole()) && 
+            application.isPresent() && 
+            application.get().getJob().getEmployer().getId().equals(user.get().getId())) {
+            
+            application.get().setStatus(status);
+            applicationService.saveApplication(application.get());
+            return "redirect:/applications/job/" + application.get().getJob().getId() + "?updated";
+        }
+        
+        return "redirect:/login";
+    }
+}

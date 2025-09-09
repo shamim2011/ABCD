@@ -1,0 +1,52 @@
+package com.example.demo.service;
+
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.demo.entity.Application;
+import com.example.demo.repository.ApplicationRepository;
+
+@Service
+public class ApplicationService {
+    @Autowired
+    private ApplicationRepository applicationRepository;
+
+    public List<Application> getAllApplications() {
+        return applicationRepository.findAll();
+    }
+
+    public Optional<Application> getApplicationById(Long id) {
+        return applicationRepository.findById(id);
+    }
+
+    public Application saveApplication(Application application) {
+        if (application.getApplicationDate() == null) {
+            application.setApplicationDate(LocalDate.now());
+        }
+        if (application.getStatus() == null) {
+            application.setStatus("PENDING");
+        }
+        return applicationRepository.save(application);
+    }
+
+    public void deleteApplication(Long id) {
+        applicationRepository.deleteById(id);
+    }
+
+    public List<Application> getApplicationsByApplicant(Long applicantId) {
+        return applicationRepository.findByApplicantId(applicantId);
+    }
+
+    public List<Application> getApplicationsByJob(Long jobId) {
+        return applicationRepository.findByJobId(jobId);
+    }
+
+    public boolean hasUserApplied(Long applicantId, Long jobId) {
+        return applicationRepository.existsByApplicantIdAndJobId(applicantId, jobId);
+    }
+}

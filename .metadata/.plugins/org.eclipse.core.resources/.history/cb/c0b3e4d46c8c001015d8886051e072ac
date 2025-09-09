@@ -1,0 +1,61 @@
+package com.example.demo.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.example.demo.dto.UserRegistrationDto;
+import com.example.demo.entity.User;
+import com.example.demo.service.UserService;
+
+import jakarta.validation.Valid;
+
+@Controller
+@RequestMapping("/registration")
+public class UserController {
+    
+    @Autowired
+    private UserService userService;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @ModelAttribute("user")
+    public UserRegistrationDto userRegistrationDto() {
+        return new UserRegistrationDto();
+    }
+
+    @GetMapping
+    public String showRegistrationForm(Model model) {
+        return "registration";
+    }
+
+    @PostMapping
+    public String registerUserAccount(@ModelAttribute("user") @Valid UserRegistrationDto userDto, 
+                                      BindingResult result) {
+        if (result.hasErrors()) {
+            return "registration";
+        }
+
+        if (userService.emailExists(userDto.getEmail())) {
+            result.rejectValue("email", null, "There is already an account registered with that email");
+            return "registration";
+        }
+
+        User user = new User();
+        user.setName(userDto.getName());
+        user.setEmail(userDto.getEmail());
+        user.setPassword(userDto.getPassword());
+        user.setRole(userDto.getRole());
+        
+        userService.saveUser(user, passwordEncoder);
+        
+        return "redirect:/registration?success";
+    }
+}

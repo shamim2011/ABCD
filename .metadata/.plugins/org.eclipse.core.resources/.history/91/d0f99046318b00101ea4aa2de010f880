@@ -1,0 +1,11 @@
+package com.example.demo.service;
+
+import com.example.demo.entity.User;
+
+public interface UsersService {
+	public String addUsers(User user);
+	
+	public boolean emailExists(String email);
+	
+	public boolean validateUser(String email,String password);
+}
